@@ -10,6 +10,9 @@ SECRET_KEY = os.getenv('SECRET_KEY')
 
 DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
+# 32.2 загружаем секретный ключ Stripe из переменных окружения
+STRIPE_API_KEY = os.getenv('STRIPE_API_KEY')
+
 ALLOWED_HOSTS = []
 
 INSTALLED_APPS = [
