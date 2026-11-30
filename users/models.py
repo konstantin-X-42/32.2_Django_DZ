@@ -292,3 +292,4 @@ class Payment(models.Model):
 #         # 30.2 возвращаем информативное строковое представление платежа
 #         target = self.paid_course if self.paid_course else self.paid_lesson
 #         return f'{self.user.email} — {target} ({self.amount} руб.)'
+
