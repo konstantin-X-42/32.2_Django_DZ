@@ -26,6 +26,8 @@ INSTALLED_APPS = [
     'django_filters',
     # 31 подключаем библиотеку для работы с JWT-аутентификацией
     'rest_framework_simplejwt',
+    # 32.2 подключаем библиотеку drf-yasg для генерации документации Swagger и ReDoc
+    'drf_yasg',
 
     # 30.1 регистрируем созданные приложения проекта
     'users',
@@ -144,3 +146,16 @@ MEDIA_URL = '/media/'
 
 # 30.1 определяем путь к папке на диске, куда будут сохраняться загруженные изображения
 MEDIA_ROOT = BASE_DIR / 'media'
+
+
+# 32.2 настраиваем схему JWT-авторизации (Bearer Token) в интерфейсе Swagger UI
+SWAGGER_SETTINGS = {
+    'SECURITY_DEFINITIONS': {
+        'Bearer': {
+            'type': 'apiKey',
+            'name': 'Authorization',
+            'in': 'header',
+            'description': 'Введите JWT-токен в формате: Bearer <ваш_access_токен>'
+        }
+    }
+}
