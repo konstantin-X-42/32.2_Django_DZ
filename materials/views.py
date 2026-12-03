@@ -1,5 +1,8 @@
 # 32.1 импортируем get_object_or_404, APIView и Response для реализации управления подпиской
 from django.shortcuts import get_object_or_404
+# 32.2 импортируем декоратор swagger_auto_schema и типы openapi для ручного описания параметров и ответов API
+from drf_yasg import openapi
+from drf_yasg.utils import swagger_auto_schema
 from rest_framework import viewsets, generics
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -106,6 +109,31 @@ class SubscriptionAPIView(APIView):
     # 32.1 ограничиваем доступ к управлению подпиской только для авторизованных пользователей
     permission_classes = [IsAuthenticated]
 
+    # 32.2 вручную описываем тело запроса, возможные ответы и ошибки для документации Swagger
+    @swagger_auto_schema(
+        operation_summary='Управление подпиской на курс',
+        operation_description='Добавляет подписку текущего пользователя на курс, если её нет, или удаляет существующую.',
+        request_body=openapi.Schema(
+            type=openapi.TYPE_OBJECT,
+            required=['course_id'],
+            properties={
+                'course_id': openapi.Schema(
+                    type=openapi.TYPE_INTEGER,
+                    description='ID курса, на который оформляется или отменяется подписка'
+                )
+            }
+        ),
+        responses={
+            200: openapi.Response(
+                description='Успешное изменение статуса подписки',
+                examples={
+                    'application/json': {'message': 'подписка добавлена'}
+                }
+            ),
+            401: 'Пользователь не авторизован',
+            404: 'Курс с указанным course_id не найден',
+        }
+    )
     def post(self, request, *args, **kwargs):
         # 32.1 получаем текущего авторизованного пользователя из запроса
         user = request.user

@@ -67,11 +67,13 @@ class Payment(models.Model):
         (PAYMENT_TRANSFER, 'Перевод на счет'),
     ]
 
-    # 30.2 связываем платеж с конкретным пользователем через внешний ключ
+    # 32.2 связываем платеж с пользователем (необязательное на уровне формы, так как подставляется из запроса)
     user = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         related_name='payments',
+        blank=True,
+        null=True,
         verbose_name='Пользователь',
         help_text='Выберите пользователя, совершившего оплату'
     )
@@ -122,6 +124,24 @@ class Payment(models.Model):
         help_text='Выберите способ оплаты'
     )
 
+    # 32.2 добавляем поле для хранения идентификатора платежной сессии в Stripe
+    session_id = models.CharField(
+        max_length=255,
+        blank=True,
+        null=True,
+        verbose_name='ID сессии Stripe',
+        help_text='Идентификатор сессии оплаты в платежной системе Stripe'
+    )
+
+    # 32.2 добавляем поле для хранения ссылки на оплату в Stripe (увеличен max_length для длинных URL)
+    payment_link = models.URLField(
+        max_length=500,
+        blank=True,
+        null=True,
+        verbose_name='Ссылка на оплату',
+        help_text='URL-ссылка для проведения оплаты через Stripe'
+    )
+
     class Meta:
         # 30.2 задаем человекочитаемые названия модели платежей для административной панели
         verbose_name = 'Платеж'
@@ -132,4 +152,4 @@ class Payment(models.Model):
     def __str__(self):
         # 30.2 возвращаем информативное строковое представление платежа
         target = self.paid_course if self.paid_course else self.paid_lesson
-        return f'{self.user.email} — {target} ({self.amount} руб.)'
+        return f'{self.user} — {target} ({self.amount} руб.)'
